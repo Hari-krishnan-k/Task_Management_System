@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>WeighCoal</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f4f4;
+            color: #111;
+        }
+
+        /* HEADER */
+        header {
+            background: #000;
+            color: #fff;
+            padding: 15px 30px;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        /* CONTAINER */
+        .container {
+            padding: 30px;
+        }
+
+        /* BUTTON BAR */
+        .actions button {
+            background: #111;
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            margin-right: 10px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .actions button:hover {
+            background: #333;
+        }
+
+        /* CARD */
+        .card {
+            background: #fff;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 6px;
+            box-shadow: 0 0 8px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* FORM */
+        input {
+            padding: 8px;
+            margin: 5px;
+            width: 180px;
+            border: 1px solid #aaa;
+            border-radius: 4px;
+        }
+
+        /* TABLE */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background: #000;
+            color: #fff;
+            padding: 10px;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+
+        .delete-btn {
+            background: #000;
+            color: #fff;
+            border: none;
+            padding: 6px 10px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .delete-btn:hover {
+            background: #444;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    ⚖️ WeighCoal
+</header>
+
+<div class="container">
+
+    <div class="actions">
+        <button onclick="addWagon()">+ Add Wagon</button>
+        <button onclick="loadWagons()">🔄 Refresh</button>
+    </div>
+
+    <div class="card">
+        <h2>Wagon Management System</h2>
+
+        <input id="number" placeholder="Wagon Number">
+        <input id="weight" placeholder="Weight">
+        <input id="status" placeholder="Status">
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Wagon Number</th>
+                <th>Weight</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody id="wagonTable"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function addWagon() {
+        fetch('/api/wagons', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                wagonNumber: number.value,
+                weight: weight.value,
+                status: status.value
+            })
+        }).then(() => {
+            number.value = '';
+            weight.value = '';
+            status.value = '';
+            loadWagons();
+        });
+    }
+
+    function loadWagons() {
+        fetch('/api/wagons')
+            .then(res => res.json())
+            .then(data => {
+                wagonTable.innerHTML = '';
+                data.forEach(w => {
+                    wagonTable.innerHTML += `
+                    <tr>
+                        <td>${w.wagonId}</td>
+                        <td>${w.wagonNumber}</td>
+                        <td>${w.weight}</td>
+                        <td>${w.status}</td>
+                        <td>
+                            <button class="delete-btn" onclick="deleteWagon(${w.wagonId})">Delete</button>
+                        </td>
+                    </tr>`;
+                });
+            });
+    }
+
+    function deleteWagon(id) {
+        fetch('/api/wagons/' + id, { method: 'DELETE' })
+            .then(() => loadWagons());
+    }
+
+    loadWagons();
+</script>
+
+</body>
+</html>
